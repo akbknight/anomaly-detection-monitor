@@ -75,6 +75,32 @@
       border-radius: 100px;
       margin-top: 6px;
     }
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 0.3rem 0.75rem;
+      font-family: monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .theme-toggle-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+    [data-theme="dark"] .theme-icon-sun { display: inline-block; }
+    [data-theme="dark"] .theme-icon-moon { display: none; }
+    [data-theme="light"] .theme-icon-sun { display: none; }
+    [data-theme="light"] .theme-icon-moon { display: inline-block; }
+
     .theme-btn {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -142,6 +168,37 @@
   </style>
 </head>
 <body>
+
+<!-- UNIFIED PORTFOLIO ECOSYSTEM TOP BAR -->
+<nav style="background:var(--bg);border-bottom:1px solid var(--border);padding:0.6rem 1.5rem;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;position:sticky;top:0;z-index:9999;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background 0.2s,border-color 0.2s;">
+  <div style="max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <a href="https://akbknight.github.io/" style="display:inline-flex;align-items:center;gap:0.4rem;color:#38bdf8;text-decoration:none;font-size:0.75rem;font-family:ui-monospace,monospace;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);padding:0.3rem 0.7rem;border-radius:9999px;">
+        <span>←</span> AKSHAY KUMAR · PORTFOLIO
+      </a>
+      <span style="font-size:0.75rem;color:var(--text-muted);font-family:ui-monospace,monospace;">/</span>
+      <span style="font-size:0.75rem;color:var(--text);font-weight:500;">Economic Anomaly Detection Monitor</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.85rem;">
+      <button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle Light / Dark Mode" title="Toggle Light / Dark Mode">
+        <span class="theme-icon-sun">☀️</span>
+        <span class="theme-icon-moon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+      <a href="https://www.linkedin.com/in/akshaykumardl/" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem;color:var(--text-2);text-decoration:none;display:inline-flex;align-items:center;gap:0.35rem;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.2a1.62 1.62 0 0 0-1.63 1.62c0 .89.73 1.62 1.63 1.62.9 0 1.63-.73 1.63-1.62A1.62 1.62 0 0 0 7.83 6.2Z"/></svg>
+        LinkedIn ↗
+      </a>
+      <a href="https://akbknight.github.io/assets/Akshay_Resume.pdf" download="Akshay_Kumar_Resume.pdf" style="font-size:0.75rem;color:var(--text);text-decoration:none;background:var(--bg-card);border:1px solid var(--border);padding:0.25rem 0.6rem;border-radius:6px;font-family:ui-monospace,monospace;">
+        Resume PDF ↓
+      </a>
+      <a href="https://github.com/akbknight/anomaly-detection-monitor" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem;color:var(--text-2);text-decoration:none;">
+        GitHub Repo ↗
+      </a>
+    </div>
+  </div>
+</nav>
+
 <div class="container">
   <header>
     <div class="header-left">
@@ -149,7 +206,6 @@
       <p>Statistical detection of structural breaks in U.S. macroeconomic indicators — Jan 2000 to present</p>
       <span class="badge">Z-SCORE · IQR · CUSUM · FRED DATA</span>
     </div>
-    <button class="theme-btn" onclick="toggleTheme()">Toggle theme</button>
   </header>
 
   <div class="kpi-row" id="kpiRow"></div>
@@ -230,17 +286,36 @@ function el(tag, attrs, children) {
   return e;
 }
 
-// ── Theme ─────────────────────────────────────────────────────────────────
-function toggleTheme() {
-  const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+// ── Theme Management ──────────────────────────────────────────────────────
+function applyTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('ak_theme', t);
   localStorage.setItem('theme', t);
-  redrawAll();
+  const label = document.getElementById('themeLabel');
+  if (label) label.textContent = t === 'dark' ? 'Dark' : 'Light';
+  if (typeof redrawAll === 'function' && mainChart) redrawAll();
 }
-(function() {
-  const saved = localStorage.getItem('theme');
-  if (saved) document.documentElement.setAttribute('data-theme', saved);
-})();
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme') || 'dark';
+  const next = current === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+}
+
+function initTheme() {
+  const saved = localStorage.getItem('ak_theme') || localStorage.getItem('theme');
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const t = saved ? saved : (prefersDark ? 'dark' : 'light');
+  applyTheme(t);
+}
+
+if (window.matchMedia) {
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+    if (!localStorage.getItem('ak_theme') && !localStorage.getItem('theme')) {
+      applyTheme(e.matches ? 'dark' : 'light');
+    }
+  });
+}
 
 let activeSeriesIdx = 0;
 let mainChart = null;
@@ -420,6 +495,7 @@ function switchSeries(idx) {
 function redrawAll() { renderChart(activeSeriesIdx); }
 
 // ── Init ───────────────────────────────────────────────────────────────────
+initTheme();
 renderKPIs();
 renderAlgoCards();
 switchSeries(0);
