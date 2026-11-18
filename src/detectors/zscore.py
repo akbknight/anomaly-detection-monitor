@@ -57,7 +57,15 @@ def detect_zscore(
         Each dict contains keys: ``date``, ``value``, ``type`` (``"zscore"``),
         ``score``, ``severity``, ``description``.
     """
-    z = np.abs(stats.zscore(series.values))
+    if len(series) < 2:
+        return []
+
+    std = float(series.std(ddof=0))
+    if std <= 1e-12 or np.isnan(std):
+        return []
+
+    mean = float(series.mean())
+    z = np.abs((series.values - mean) / std)
     anomalies: list[dict] = []
 
     for i, (date, val) in enumerate(series.items()):

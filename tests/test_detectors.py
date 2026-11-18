@@ -75,6 +75,12 @@ class TestZScore:
         anomalies = detect_zscore(series, threshold=2.5)
         assert anomalies == [], "Uniform series should not produce anomalies"
 
+    def test_zscore_zero_variance_and_small_sample(self):
+        """Zero variance or sample size < 2 returns empty list without warnings."""
+        dates = pd.date_range("2000-01-01", periods=10, freq="MS")
+        assert detect_zscore(pd.Series([4.2] * 10, index=dates)) == []
+        assert detect_zscore(pd.Series([4.2], index=dates[:1])) == []
+
     def test_zscore_score_matches_threshold(self):
         """No returned anomaly should have score <= threshold."""
         series = _make_series(n=100, seed=0)
@@ -156,6 +162,12 @@ class TestIQR:
         match = next((a for a in anomalies if a["date"] == high_date), None)
         assert match is not None
         assert "above" in match["description"]
+
+    def test_iqr_zero_iqr_and_small_sample(self):
+        """Series with IQR <= 0 or sample size < 4 returns empty list without zero division."""
+        dates = pd.date_range("2000-01-01", periods=20, freq="MS")
+        assert detect_iqr(pd.Series([10.0] * 20, index=dates)) == []
+        assert detect_iqr(pd.Series([1.0, 2.0, 3.0], index=dates[:3])) == []
 
 
 # ---------------------------------------------------------------------------

@@ -64,8 +64,14 @@ def detect_iqr(
         Each dict contains keys: ``date``, ``value``, ``type`` (``"iqr"``),
         ``score``, ``severity``, ``description``.
     """
-    q1, q3 = series.quantile(0.25), series.quantile(0.75)
+    if len(series) < 4:
+        return []
+
+    q1, q3 = float(series.quantile(0.25)), float(series.quantile(0.75))
     iqr = q3 - q1
+    if iqr <= 1e-12 or pd.isna(iqr):
+        return []
+
     lower = q1 - multiplier * iqr
     upper = q3 + multiplier * iqr
 

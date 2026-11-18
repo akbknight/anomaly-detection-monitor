@@ -148,3 +148,26 @@ The 26-year window (2000–present) encompasses the following statistically sign
 | 2015 H2 | Oil price disinflation | CPI |
 | Apr 2020 | COVID-19 shock, 14.8% unemployment | UNRATE (all three methods) |
 | 2021–2022 | Post-COVID inflation acceleration | CPI (CUSUM, IQR) |
+
+---
+
+## Numerical Guardrails & Degenerate Sample Handling
+
+To ensure robust operation across edge cases, degenerate series, and automated ingestion pipelines:
+
+1. **Zero-Variance Protection in Z-Score (`zscore.py`)**:
+   - Guarded with `len(series) < 2` returning an empty anomaly list.
+   - Guarded with `std <= 1e-12`. Uniform or constant series yield zero variance; computing $z = (x - \mu)/\sigma$ directly with an epsilon threshold avoids catastrophic cancellation warnings in `scipy.stats.zscore` and guarantees that unvarying series produce no false alarms.
+2. **Zero-IQR Protection in IQR Fences (`iqr.py`)**:
+   - Guarded with `len(series) < 4` returning an empty anomaly list.
+   - Discrete, step-level, or heavily repeated series can yield $Q_1 = Q_3$ ($IQR = 0$). Computing severity distance $\text{dist} = \max(|x - \text{fence}|) / IQR$ without protection leads to `ZeroDivisionError` or infinite scores (`inf`). An explicit `iqr <= 1e-12` guard returns empty anomaly lists on invariant spans.
+3. **Zero-Sigma Protection in CUSUM (`cusum.py`)**:
+   - Guarded with `std_diff <= 1e-9`, returning empty detections when first differences have zero dispersion.
+
+---
+
+## Retained Analytical Boundaries
+
+1. **Univariate Heuristics Only**: Each series is monitored independently. The algorithms do not construct cross-asset covariance matrices or evaluate multivariate joint outliers (e.g., simultaneous spikes in unemployment and inflation indicating stagflation via Mahalanobis distance or multivariate Isolation Forests).
+2. **Deterministic Thresholds**: The detection parameters ($2.5\sigma$, $2.0 \times IQR$, $h = 4.0\sigma$) are static heuristics. They are not re-estimated via adaptive volatility windows (GARCH) or structural break filters (Chow tests).
+3. **Descriptive Anomaly Filtering**: Flagged dates indicate extreme values relative to historical distribution baselines. They do not represent causal shocks or certified forward economic forecasts.

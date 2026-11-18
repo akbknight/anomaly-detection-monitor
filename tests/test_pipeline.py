@@ -103,3 +103,54 @@ class TestDeduplicateAnomalies:
         assert len(result) == 1
         # First entry wins (no overwrite when equal priority)
         assert result[0]["type"] == "zscore"
+
+
+class TestWriteOutput:
+    def test_write_output_sync_html_updates_file(self, tmp_path, monkeypatch):
+        """write_output with sync_html=True updates the inline DATA object in index.html."""
+        from src.pipeline import runner
+
+        # Set up temporary working environment
+        test_dir = tmp_path / "proj"
+        test_dir.mkdir()
+        monkeypatch.chdir(test_dir)
+
+        html_file = test_dir / "index.html"
+        html_file.write_text(
+            '<html><script>const DATA = {"old": true};</script></html>',
+            encoding="utf-8",
+        )
+
+        sample_output = {
+            "generated": "2026-11-18",
+            "series": [{"meta": {"id": "TEST", "period": "2000 \u2013 2026"}}],
+        }
+
+        runner.write_output(sample_output, sync_html=True)
+
+        # Check outputs created
+        assert (test_dir / "anomaly_data.json").exists()
+        assert (test_dir / "data" / "artifacts" / "anomaly_data.json").exists()
+
+        # Check HTML updated without \u escape issues
+        updated_html = html_file.read_text(encoding="utf-8")
+        assert '{"old": true}' not in updated_html
+        assert "const DATA = {" in updated_html
+        assert '"id": "TEST"' in updated_html
+
+    def test_write_output_no_sync_preserves_html(self, tmp_path, monkeypatch):
+        """write_output with sync_html=False leaves index.html untouched."""
+        from src.pipeline import runner
+
+        test_dir = tmp_path / "proj_nosync"
+        test_dir.mkdir()
+        monkeypatch.chdir(test_dir)
+
+        html_file = test_dir / "index.html"
+        original_content = '<html><script>const DATA = {"untouched": true};</script></html>'
+        html_file.write_text(original_content, encoding="utf-8")
+
+        sample_output = {"generated": "2026-11-18", "series": []}
+        runner.write_output(sample_output, sync_html=False)
+
+        assert html_file.read_text(encoding="utf-8") == original_content

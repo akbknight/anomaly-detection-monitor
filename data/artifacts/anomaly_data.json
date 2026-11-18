@@ -1,5 +1,5 @@
 {
-  "generated": "2026-05-05",
+  "generated": "2026-11-18",
   "series": [
     {
       "meta": {
@@ -9,12 +9,12 @@
         "color": "#E8A020",
         "source": "Federal Reserve Bank of St. Louis (FRED)",
         "source_url": "https://fred.stlouisfed.org/series/UNRATE",
-        "period": "Jan 2000 \u2013 Mar 2026",
-        "n_months": 314,
-        "latest_value": 4.3,
-        "latest_date": "March 2026",
-        "mean": 5.6318,
-        "std": 1.9394
+        "period": "Jan 2000 \u2013 Oct 2026",
+        "n_months": 321,
+        "latest_value": 4.1,
+        "latest_date": "October 2026",
+        "mean": 5.6003,
+        "std": 1.9298
       },
       "history": {
         "dates": [
@@ -331,7 +331,14 @@
           "2025-12-01",
           "2026-01-01",
           "2026-02-01",
-          "2026-03-01"
+          "2026-03-01",
+          "2026-04-01",
+          "2026-05-01",
+          "2026-06-01",
+          "2026-07-01",
+          "2026-08-01",
+          "2026-09-01",
+          "2026-10-01"
         ],
         "values": [
           4.0,
@@ -647,7 +654,14 @@
           4.4,
           4.3,
           4.4,
-          4.3
+          4.3,
+          4.3,
+          4.3,
+          4.2,
+          4.1,
+          4.1,
+          4.2,
+          4.1
         ]
       },
       "anomalies": [
@@ -655,17 +669,17 @@
           "date": "2020-04-01",
           "value": 14.8,
           "type": "zscore",
-          "score": 4.735,
+          "score": 4.775,
           "severity": "high",
-          "description": "Z-score 4.73 \u2014 high deviation from mean"
+          "description": "Z-score 4.77 \u2014 high deviation from mean"
         },
         {
           "date": "2020-05-01",
           "value": 13.2,
           "type": "zscore",
-          "score": 3.908,
+          "score": 3.944,
           "severity": "high",
-          "description": "Z-score 3.91 \u2014 high deviation from mean"
+          "description": "Z-score 3.94 \u2014 high deviation from mean"
         },
         {
           "date": "2020-06-01",
@@ -679,7 +693,7 @@
           "date": "2020-10-01",
           "value": 6.9,
           "type": "cusum",
-          "score": 4.378,
+          "score": 4.444,
           "severity": "low",
           "description": "CUSUM downward regime shift (score 4.4sigma)"
         }
@@ -702,12 +716,12 @@
         "color": "#60a5fa",
         "source": "Federal Reserve Bank of St. Louis (FRED)",
         "source_url": "https://fred.stlouisfed.org/series/CPIAUCSL",
-        "period": "Jan 2000 \u2013 Mar 2026",
-        "n_months": 314,
-        "latest_value": 330.293,
-        "latest_date": "March 2026",
-        "mean": 234.082,
-        "std": 42.0078
+        "period": "Jan 2000 \u2013 Oct 2026",
+        "n_months": 321,
+        "latest_value": 337.476,
+        "latest_date": "October 2026",
+        "mean": 236.2661,
+        "std": 44.0542
       },
       "history": {
         "dates": [
@@ -1024,7 +1038,14 @@
           "2025-12-01",
           "2026-01-01",
           "2026-02-01",
-          "2026-03-01"
+          "2026-03-01",
+          "2026-04-01",
+          "2026-05-01",
+          "2026-06-01",
+          "2026-07-01",
+          "2026-08-01",
+          "2026-09-01",
+          "2026-10-01"
         ],
         "values": [
           169.3,
@@ -1340,7 +1361,14 @@
           326.031,
           326.588,
           327.46,
-          330.293
+          330.293,
+          332.407,
+          333.979,
+          332.568,
+          332.813,
+          334.131,
+          336.298,
+          337.476
         ]
       },
       "anomalies": [
@@ -1348,67 +1376,75 @@
           "date": "2008-11-01",
           "value": 213.153,
           "type": "cusum",
-          "score": 8.877,
+          "score": 8.703,
           "severity": "high",
-          "description": "CUSUM downward regime shift (score 8.9sigma)"
+          "description": "CUSUM downward regime shift (score 8.7sigma)"
         },
         {
           "date": "2015-01-01",
           "value": 234.747,
           "type": "cusum",
-          "score": 5.016,
-          "severity": "medium",
-          "description": "CUSUM downward regime shift (score 5.0sigma)"
+          "score": 4.934,
+          "severity": "low",
+          "description": "CUSUM downward regime shift (score 4.9sigma)"
         },
         {
           "date": "2020-04-01",
           "value": 256.032,
           "type": "cusum",
-          "score": 4.869,
+          "score": 4.778,
           "severity": "low",
-          "description": "CUSUM downward regime shift (score 4.9sigma)"
+          "description": "CUSUM downward regime shift (score 4.8sigma)"
         },
         {
           "date": "2021-06-01",
           "value": 270.654,
           "type": "cusum",
-          "score": 4.936,
+          "score": 4.682,
           "severity": "low",
-          "description": "CUSUM upward regime shift (score 4.9sigma)"
+          "description": "CUSUM upward regime shift (score 4.7sigma)"
         },
         {
           "date": "2021-11-01",
           "value": 278.919,
           "type": "cusum",
-          "score": 5.319,
+          "score": 5.075,
           "severity": "medium",
-          "description": "CUSUM upward regime shift (score 5.3sigma)"
+          "description": "CUSUM upward regime shift (score 5.1sigma)"
         },
         {
-          "date": "2022-02-01",
-          "value": 284.5,
+          "date": "2022-03-01",
+          "value": 287.674,
           "type": "cusum",
-          "score": 4.045,
+          "score": 6.94,
+          "severity": "medium",
+          "description": "CUSUM upward regime shift (score 6.9sigma)"
+        },
+        {
+          "date": "2022-06-01",
+          "value": 294.957,
+          "type": "cusum",
+          "score": 6.182,
+          "severity": "medium",
+          "description": "CUSUM upward regime shift (score 6.2sigma)"
+        },
+        {
+          "date": "2026-04-01",
+          "value": 332.407,
+          "type": "cusum",
+          "score": 4.235,
           "severity": "low",
-          "description": "CUSUM upward regime shift (score 4.0sigma)"
-        },
-        {
-          "date": "2022-05-01",
-          "value": 291.298,
-          "type": "cusum",
-          "score": 5.717,
-          "severity": "medium",
-          "description": "CUSUM upward regime shift (score 5.7sigma)"
+          "description": "CUSUM upward regime shift (score 4.2sigma)"
         }
       ],
       "counts": {
         "zscore": 0,
         "iqr": 0,
-        "cusum": 7,
-        "total_unique": 7,
+        "cusum": 8,
+        "total_unique": 8,
         "high": 1,
         "medium": 3,
-        "low": 3
+        "low": 4
       }
     }
   ]

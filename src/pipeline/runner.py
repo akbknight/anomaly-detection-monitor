@@ -113,23 +113,44 @@ def process_series(meta: dict) -> dict:
     }
 
 
-def write_output(output: dict) -> None:
+def write_output(output: dict, sync_html: bool = True) -> None:
     """Write output dict to both root anomaly_data.json and data/artifacts/.
+
+    Optionally synchronizes the inline JSON payload in index.html to ensure
+    the web dashboard stays aligned with pipeline artifacts.
 
     Parameters
     ----------
     output : dict
         Fully assembled output object (with ``generated`` and ``series`` keys).
+    sync_html : bool, default=True
+        Whether to synchronize the inline DATA payload in index.html.
     """
     import json
+    import re
+    from pathlib import Path
 
     # Root copy — required for index.html dashboard
-    with open(OUTPUT_PATH, "w") as f:
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         json.dump(output, f, indent=2)
     print(f"  Saved: {OUTPUT_PATH}")
 
     # Archival copy
     os.makedirs(os.path.dirname(ARTIFACTS_PATH), exist_ok=True)
-    with open(ARTIFACTS_PATH, "w") as f:
+    with open(ARTIFACTS_PATH, "w", encoding="utf-8") as f:
         json.dump(output, f, indent=2)
     print(f"  Saved: {ARTIFACTS_PATH}")
+
+    if sync_html:
+        html_path = Path("index.html")
+        if html_path.exists():
+            with open(html_path, "r", encoding="utf-8") as f:
+                html_content = f.read()
+            json_str = json.dumps(output, indent=None)
+            pattern = re.compile(r"const DATA = \{.*?\};", re.DOTALL)
+            if pattern.search(html_content):
+                # Use callable repl to prevent re.sub from interpreting \u or \g escapes in JSON
+                updated_html = pattern.sub(lambda _: f"const DATA = {json_str};", html_content, count=1)
+                with open(html_path, "w", encoding="utf-8") as f:
+                    f.write(updated_html)
+                print("  Synchronized: index.html (inline DATA updated)")

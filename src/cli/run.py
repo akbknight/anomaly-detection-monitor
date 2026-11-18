@@ -15,6 +15,7 @@ Workflow:
     4. Write anomaly_data.json to root (for dashboard) and data/artifacts/.
 """
 
+import argparse
 import pandas as pd
 
 from src.pipeline.runner import process_series, write_output
@@ -39,6 +40,16 @@ SERIES = [
 
 def main() -> None:
     """Fetch FRED data, run anomaly detection, and write output JSON."""
+    parser = argparse.ArgumentParser(
+        description="Economic Anomaly Detection Monitor — FRED macroeconomic break detector."
+    )
+    parser.add_argument(
+        "--no-sync",
+        action="store_true",
+        help="Skip synchronizing the inline DATA payload in index.html.",
+    )
+    args = parser.parse_args()
+
     print("Economic Anomaly Detection Monitor")
     print("=" * 38)
 
@@ -63,7 +74,7 @@ def main() -> None:
     }
 
     print()
-    write_output(output)
+    write_output(output, sync_html=not args.no_sync)
     print("\nDone.")
 
 

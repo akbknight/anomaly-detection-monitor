@@ -10,13 +10,14 @@ Live dashboard: [akbknight.github.io/anomaly-detection-monitor](https://akbknigh
 
 - **2 FRED series:** U.S. Unemployment Rate (UNRATE) and Consumer Price Index (CPIAUCSL)
 - **3 detection algorithms:** Z-score, IQR, CUSUM — each tuned to a different anomaly profile
-- **26 years of data:** January 2000 – present (~314 monthly observations per series)
-- **Key events captured:** April 2020 COVID shock (14.8% unemployment, 4.73σ), November 2008 GFC deflation (CUSUM 8.9σ), 2021–22 inflation acceleration, 2015 oil disinflation
+- **26 years of data:** January 2000 – October 2026 (321 monthly observations per series)
+- **Key events captured:** April 2020 COVID shock (14.8% unemployment, 4.78σ), November 2008 GFC deflation (CUSUM 8.7σ), 2021–22 inflation acceleration, 2015 oil disinflation
 
-| Series | Unique Anomalies | High Severity | Most Significant Event |
-|---|---|---|---|
-| UNRATE | 4 | 3 | April 2020 — 14.8% unemployment (Z-score: 4.73σ) |
-| CPI | 7 | 1 | November 2008 — GFC deflation (CUSUM: 8.9σ) |
+| Series | Unique Anomalies | High Severity | Medium | Low | Most Significant Event |
+|---|---|---|---|---|---|
+| UNRATE | 4 | 3 | 0 | 1 | April 2020 — 14.8% unemployment (Z-score: 4.78σ) |
+| CPI | 8 | 1 | 3 | 4 | November 2008 — GFC deflation (CUSUM: 8.7σ) |
+| **Combined** | **12** | **4** | **3** | **5** | Multi-algorithm macroeconomic break detection |
 
 ---
 
@@ -28,11 +29,15 @@ cd anomaly-detection-monitor
 
 pip install -r requirements.txt
 
-# Fetch fresh FRED data and run all three detectors
+# Fetch fresh FRED data, run all detectors, and synchronize index.html
 python detect.py
-# Outputs: anomaly_data.json
 
-# Open index.html in any browser — no build step required
+# Optional: skip synchronizing inline JSON in index.html
+python detect.py --no-sync
+
+# Run test suite (31 unit & parity tests + headless browser smoke test)
+pytest tests/ -v
+node tests/test_browser_smoke.cjs
 ```
 
 No API key required. FRED data is fetched from public CSV endpoints.
@@ -113,18 +118,30 @@ Output format: [docs/data_dictionary.md](docs/data_dictionary.md)
 anomaly-detection-monitor/
 ├── src/
 │   ├── data/fred_client.py       # FRED HTTP client with retry logic
-│   ├── detectors/                # zscore.py, iqr.py, cusum.py
-│   ├── pipeline/runner.py        # Orchestration and deduplication
-│   └── cli/run.py                # Entry point
+│   ├── detectors/                # zscore.py, iqr.py, cusum.py (numerical guardrails)
+│   ├── pipeline/runner.py        # Orchestration, deduplication, index.html sync
+│   └── cli/run.py                # Entry point with --no-sync support
 ├── configs/app/config.yaml       # Series and detection parameters
 ├── docs/                         # Methodology, architecture, decisions
 ├── reports/                      # Research notes and results
-├── tests/                        # 23 unit tests
+├── tests/
+│   ├── test_detectors.py         # Unit tests including zero variance & zero IQR edge cases
+│   ├── test_pipeline.py          # Deduplication & HTML synchronization tests
+│   ├── test_browser_parity.py    # Schema & artifact-dashboard contract parity checks
+│   └── test_browser_smoke.cjs    # Headless Google Chrome interactive smoke tests
 ├── data/artifacts/               # Archival output copies
 ├── index.html                    # Chart.js dashboard (GitHub Pages)
 ├── anomaly_data.json             # Output consumed by dashboard
 └── detect.py                     # Root shim → src.cli.run:main
 ```
+
+---
+
+## Retained Analytical Boundaries
+
+1. **Univariate Heuristics Only**: Detection is conducted independently on each univariate series (Rolling Z-Score, Tukey IQR fences, Page CUSUM on first differences). It does not model cross-series macroeconomic covariance or joint structural breaks (e.g. via Mahalanobis distance, VAR residuals, PCA reconstruction error, or multivariate Isolation Forest).
+2. **Fixed Thresholding**: Thresholds ($2.5\sigma$ Z-score, $2.0 \times IQR$, $h=4\sigma$ CUSUM) are calibrated fixed screening rules. They do not dynamically adapt to non-stationary volatility regimes or seasonal decomposition (STL).
+3. **Descriptive Screening, Not Causal Inference**: Flagged anomalies represent historical statistical outliers and level shifts. They do not isolate policy shocks or constitute forward-looking probabilistic recession forecasts.
 
 ---
 
