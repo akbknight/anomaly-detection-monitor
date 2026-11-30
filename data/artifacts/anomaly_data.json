@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-18",
+  "generated": "2026-11-30",
   "series": [
     {
       "meta": {
@@ -684,10 +684,10 @@
         {
           "date": "2020-06-01",
           "value": 11.0,
-          "type": "iqr",
-          "score": 5.4,
-          "severity": "high",
-          "description": "IQR outlier \u2014 above expected range [0.20, 10.20]"
+          "type": "zscore",
+          "score": 2.802,
+          "severity": "low",
+          "description": "Z-score 2.80 \u2014 low deviation from mean"
         },
         {
           "date": "2020-10-01",
@@ -703,9 +703,9 @@
         "iqr": 3,
         "cusum": 3,
         "total_unique": 4,
-        "high": 3,
+        "high": 2,
         "medium": 0,
-        "low": 1
+        "low": 2
       }
     },
     {

@@ -123,11 +123,15 @@ async function runBrowserSmoke() {
     console.error(`FAIL: Total anomalies should be 12, got: ${kpiData[1].value}`);
     process.exit(1);
   }
-  if (kpiData[2].value !== '4') {
-    console.error(`FAIL: High severity anomalies should be 4, got: ${kpiData[2].value}`);
+  if (kpiData[2].value !== '3') {
+    console.error(`FAIL: High severity anomalies should be 3, got: ${kpiData[2].value}`);
     process.exit(1);
   }
-  console.log('   PASS: KPI cards verified (12 anomalies, 4 high severity).');
+  if (kpiData[2].sub !== '2 UNRATE · 1 CPI') {
+    console.error(`FAIL: High severity sub-label should be '2 UNRATE · 1 CPI', got: ${kpiData[2].sub}`);
+    process.exit(1);
+  }
+  console.log('   PASS: KPI cards verified (12 anomalies, 3 high severity, 2 UNRATE · 1 CPI).');
 
   // 4. Check Chart canvas
   console.log('4. Checking main chart canvas...');

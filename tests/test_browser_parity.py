@@ -102,8 +102,9 @@ class TestBrowserParity:
         high_count = sum(s["counts"]["high"] for s in series)
 
         assert total_anomalies == 12, f"Expected 12 total unique anomalies, got {total_anomalies}"
-        assert high_count == 4, f"Expected 4 high severity anomalies, got {high_count}"
-        assert s0["counts"]["high"] == 3
+        assert high_count == 3, f"Expected 3 high severity anomalies with violated fence scoring, got {high_count}"
+        assert s0["counts"]["high"] == 2, f"Expected 2 high severity UNRATE anomalies, got {s0['counts']['high']}"
+        assert s0["counts"]["low"] == 2, f"Expected 2 low severity UNRATE anomalies, got {s0['counts']['low']}"
         assert s1["counts"]["high"] == 1
         assert s0["meta"]["n_months"] == 321
         assert s1["meta"]["n_months"] == 321
